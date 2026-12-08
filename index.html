@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CHRONO DUEL EX — 世界史スピードデュエル</title>
+<style>
+:root {
+  --bg-deep: #0b101d;
+  --bg-board: #11192c;
+  --bg-panel: rgba(18, 26, 46, 0.92);
+  --gold: #f5c542;
+  --gold-dim: #9e7b1f;
+  --cyan: #38bdf8;
+  --red: #ef4444;
+  --green: #22c55e;
+  --purple: #a855f7;
+  --card-paper: #fcfaf2;
+  --card-ink: #161b26;
+  --sword: #dc2626;
+  --cross: #2563eb;
+  --bulb: #d97706;
+  --skull: #7e22ce;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #1a2642 0%, #090d18 100%);
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+}
+.screen.active {
+  display: flex;
+}
+
+/* ===== TITLE SCREEN ===== */
+#title-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(220,38,38,0.18), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(37,99,235,0.22), transparent 45%),
+    radial-gradient(circle at 50% 50%, #15203b 0%, #070b14 100%);
+}
+.title-card {
+  width: min(560px, 100%);
+  background: rgba(15, 23, 42, 0.88);
+  border: 2px solid rgba(245, 197, 66, 0.45);
+  border-radius: 22px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.65), inset 0 0 30px rgba(245,197,66,0.08);
+  backdrop-filter: blur(10px);
+}
+.title-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(245, 197, 66, 0.16);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin-bottom: 10px;
+}
+.title-logo {
+  font-size: clamp(32px, 6vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #fff8d6 0%, #f5c542 55%, #b87e14 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(245, 197, 66, 0.35));
+}
+.title-sub {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-top: 6px;
+  margin-bottom: 20px;
+}
+.suit-legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.suit-chip {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 8px 4px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.suit-chip svg { width: 22px; height: 22px; }
+.suit-chip span { color: #cbd5e1; font-weight: 700; }
+
+.settings-box {
+  background: rgba(0,0,0,0.32);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.seg-group {
+  display: flex;
+  background: #0f172a;
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.seg-btn.active {
+  background: var(--gold);
+  color: #111827;
+}
+
+.title-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.12s, box-shadow 0.12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.42; pointer-events: none; }
+.btn-gold {
+  background: linear-gradient(180deg, #ffe27a 0%, #f5b922 100%);
+  color: #1a1203;
+  box-shadow: 0 6px 20px rgba(245, 185, 34, 0.35);
+}
+.btn-blue {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+}
+.btn-red {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.38);
+}
+.btn-purple {
+  background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+  color: #fff;
+}
+.btn-dark {
+  background: rgba(30, 41, 59, 0.95);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.deck-status-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ===== DUEL SCREEN ===== */
+#duel-screen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.08s;
+}
+#duel-screen.shake {
+  animation: screenShake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 5px); }
+  30% { transform: translate(8px, -6px); }
+  45% { transform: translate(-6px, -4px); }
+  60% { transform: translate(6px, 4px); }
+  75% { transform: translate(-3px, 2px); }
+}
+
+/* Top HUD */
+.duel-topbar {
+  height: 54px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8, 12, 24, 0.92);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  z-index: 20;
+  flex-shrink: 0;
+}
+.lp-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+.lp-box.enemy { flex-direction: row-reverse; text-align: right; }
+.lp-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+}
+.lp-num {
+  font-size: 24px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+.lp-box.enemy .lp-num {
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+}
+.lp-bar-wrap {
+  width: 90px;
+  height: 7px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.lp-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #22c55e, #38bdf8);
+  transition: width 0.35s ease;
+}
+.lp-box.enemy .lp-bar {
+  background: linear-gradient(90deg, #f97316, #ef4444);
+}
+.deck-mini {
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255,255,255,0.08);
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.center-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.phase-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: rgba(245, 197, 66, 0.18);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.phase-pill.battle {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: #f87171;
+  color: #fecaca;
+}
+.phase-pill.enemy {
+  background: rgba(168, 85, 247, 0.24);
+  border-color: #c084fc;
+  color: #f3e8ff;
+}
+.icon-btn {
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Duel Field */
+.duel-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 12px 4px;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.08), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 36px);
+  overflow: hidden;
+}
+
+.enemy-hand-strip {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  height: 22px;
+  align-items: center;
+}
+.mini-card-back {
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #1e293b, #4c1d95);
+  border: 1px solid rgba(245, 197, 66, 0.5);
+}
+
+.field-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.zone-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 2vw, 18px);
+}
+
+.slot {
+  width: clamp(84px, 13.5vw, 118px);
+  height: clamp(114px, 17.5vh, 152px);
+  border-radius: 12px;
+  border: 2px dashed rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.45);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.slot.trap-slot {
+  width: clamp(76px, 11.5vw, 100px);
+  height: clamp(50px, 7.2vh, 66px);
+  border-style: dotted;
+  border-color: rgba(168, 85, 247, 0.35);
+}
+.slot-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(148, 163, 184, 0.4);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.slot.highlight-summon {
+  border-color: var(--gold);
+  border-style: solid;
+  background: rgba(245, 197, 66, 0.14);
+  box-shadow: 0 0 18px rgba(245, 197, 66, 0.45);
+  cursor: pointer;
+}
+.slot.highlight-tribute {
+  border-color: #f97316;
+  border-style: solid;
+  box-shadow: 0 0 22px rgba(249, 115, 22, 0.7);
+  cursor: pointer;
+}
+.slot.highlight-attack {
+  border-color: #ef4444;
+  border-style: solid;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.8);
+  cursor: pointer;
+}
+
+.center-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 10px;
+  gap: 10px;
+}
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.5), transparent);
+}
+.battle-log-pill {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde68a;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  padding: 4px 14px;
+  border-radius: 999px;
+  max-width: min(560px, 78vw);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== PLAYING-CARD STYLE CARD ===== */
+.card {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #ffffff 0%, #f5f0df 100%);
+  color: var(--card-ink);
+  border: 2px solid #d4c49a;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 5px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+}
+.card.suit-sword { border-color: #ef4444; }
+.card.suit-cross { border-color: #3b82f6; }
+.card.suit-bulb  { border-color: #f59e0b; }
+.card.suit-skull { border-color: #a855f7; }
+
+.card.type-spell {
+  background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #10b981;
+}
+.card.type-trap {
+  background: linear-gradient(160deg, #fdf2f8 0%, #f5d0fe 100%);
+  border-color: #c026d3;
+}
+.card.high-tier {
+  box-shadow: 0 0 0 1px #f5c542, 0 8px 20px rgba(245, 197, 66, 0.35);
+}
+.card.boosted {
+  box-shadow: 0 0 18px 2px #f5c542, inset 0 0 12px rgba(245, 197, 66, 0.4);
+}
+.card.defense-mode {
+  transform: rotate(90deg) scale(0.84);
+}
+.card.can-attack {
+  box-shadow: 0 0 16px 3px rgba(239, 68, 68, 0.85);
+}
+.card.attacked {
+  filter: brightness(0.78) saturate(0.75);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  line-height: 1;
+}
+.card-corner {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 900;
+}
+.card-corner svg { width: 13px; height: 13px; flex-shrink: 0; }
+.card-stars {
+  font-size: 9px;
+  font-weight: 900;
+  color: #b45309;
+  letter-spacing: -1px;
+}
+.card-type-tag {
+  font-size: 8px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #fff;
+}
+.tag-spell { background: #059669; }
+.tag-trap  { background: #a21caf; }
+
+.card-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 1px;
+  position: relative;
+}
+.card-watermark {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  opacity: 0.13;
+  pointer-events: none;
+}
+.card-name {
+  font-size: clamp(10px, 1.35vw, 12px);
+  font-weight: 900;
+  line-height: 1.18;
+  color: #0f172a;
+  z-index: 1;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.card-year-pill {
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.1);
+  color: #334155;
+  z-index: 1;
+}
+.card-year-pill.hidden-year {
+  background: #1e293b;
+  color: #f5c542;
+}
+
+.card-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #111827;
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.stat-atk { color: #fca5a5; }
+.stat-def { color: #93c5fd; }
+.stat-buff { color: #fde047 !important; }
+.card-effect-mini {
+  background: #111827;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 4px;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Face-down trap card */
+.card-facedown {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  background:
+    radial-gradient(circle at 50% 50%, #581c87 0%, #1e1b4b 70%, #0f172a 100%);
+  border: 2px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  cursor: pointer;
+}
+.card-facedown small { font-size: 8px; color: #e9d5ff; letter-spacing: 0; }
+
+/* ===== BOTTOM HAND + ACTION DOCK ===== */
+.player-dock {
+  height: clamp(148px, 23vh, 184px);
+  background: linear-gradient(180deg, rgba(10,15,28,0.4) 0%, rgba(7,11,20,0.98) 32%);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 6px 12px 10px;
+  gap: 10px;
+  z-index: 25;
+  flex-shrink: 0;
+}
+.hand-fan {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  padding-bottom: 4px;
+}
+.hand-card-wrap {
+  width: clamp(86px, 12.5vw, 114px);
+  height: clamp(122px, 18.5vh, 152px);
+  margin: 0 -10px;
+  transform-origin: bottom center;
+  transition: transform 0.2s cubic-bezier(.2,.9,.3,1.15), z-index 0.1s;
+  position: relative;
+}
+.hand-card-wrap:hover,
+.hand-card-wrap.selected {
+  transform: translateY(-22px) rotate(0deg) scale(1.1) !important;
+  z-index: 40 !important;
+}
+.hand-card-wrap.selected .card {
+  box-shadow: 0 0 0 3px var(--gold), 0 14px 30px rgba(245, 197, 66, 0.55);
+}
+
+.dock-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: clamp(130px, 17vw, 172px);
+  flex-shrink: 0;
+}
+.dock-controls .btn {
+  padding: 10px 10px;
+  font-size: 13px;
+  width: 100%;
+}
+.boost-badge {
+  font-size: 11px;
+  text-align: center;
+  font-weight: 800;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(245, 197, 66, 0.15);
+  border: 1px solid rgba(245, 197, 66, 0.4);
+  color: #fde68a;
+}
+.boost-badge.used {
+  opacity: 0.45;
+  color: #94a3b8;
+  border-color: rgba(255,255,255,0.15);
+}
+
+/* Action Bar Popover (above dock) */
+.action-bar {
+  position: absolute;
+  bottom: clamp(154px, 24vh, 190px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 19, 36, 0.96);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.75);
+  z-index: 60;
+  max-width: 94vw;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.action-bar.open { display: flex; }
+.action-card-info {
+  text-align: left;
+  max-width: 250px;
+  margin-right: 4px;
+}
+.action-card-title { font-size: 14px; font-weight: 900; color: #fff; }
+.action-card-desc { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+.action-bar .btn { padding: 9px 14px; font-size: 13px; }
+
+/* ===== FX OVERLAYS ===== */
+.cutin-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 42%;
+  transform: translateY(-50%) scaleY(0);
+  background: linear-gradient(90deg, transparent, rgba(15,23,42,0.95) 18%, rgba(15,23,42,0.95) 82%, transparent);
+  border-top: 3px solid var(--gold);
+  border-bottom: 3px solid var(--gold);
+  padding: 18px 20px;
+  text-align: center;
+  z-index: 150;
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(.18,.89,.32,1.25);
+}
+.cutin-banner.show {
+  transform: translateY(-50%) scaleY(1);
+}
+.cutin-title {
+  font-size: clamp(22px, 4.5vw, 36px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fde047;
+  text-shadow: 0 0 20px rgba(245, 197, 66, 0.8);
+}
+.cutin-sub {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-top: 4px;
+}
+
+.float-dmg {
+  position: fixed;
+  font-size: 30px;
+  font-weight: 900;
+  color: #ff4d4d;
+  text-shadow: 0 3px 0 #000, 0 0 16px rgba(239, 68, 68, 0.9);
+  pointer-events: none;
+  z-index: 160;
+  animation: floatUp 0.95s ease-out forwards;
+}
+.float-dmg.heal {
+  color: #4ade80;
+  text-shadow: 0 3px 0 #000, 0 0 16px rgba(34, 197, 94, 0.9);
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+  25% { opacity: 1; transform: translate(-50%, -18px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -68px) scale(1); }
+}
+
+@keyframes summonPop {
+  0% { transform: scale(1.45); opacity: 0.4; box-shadow: 0 0 40px #f5c542; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-summon { animation: summonPop 0.3s ease-out; }
+
+@keyframes cardDestroy {
+  0% { transform: scale(1); opacity: 1; filter: brightness(2.2); }
+  100% { transform: scale(0.4) rotate(16deg); opacity: 0; filter: brightness(0.2); }
+}
+.anim-destroy { animation: cardDestroy 0.36s ease-in forwards; }
+
+/* ===== MODALS ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 18, 0.78);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 120;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  width: min(460px, 100%);
+  background: #11192e;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+}
+.modal-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.modal-desc {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* Chrono Boost UI */
+.boost-mode-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.choice-btn {
+  padding: 14px;
+  font-size: 20px;
+  font-weight: 900;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.18);
+  background: #1e293b;
+  color: #fff;
+  cursor: pointer;
+}
+.choice-btn:active { transform: scale(0.96); }
+.choice-btn.correct { background: #16a34a; border-color: #86efac; }
+.choice-btn.wrong   { background: #dc2626; border-color: #fca5a5; }
+
+.keypad-display {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  background: #070b14;
+  border: 2px solid var(--cyan);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+}
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.key-btn {
+  padding: 13px 0;
+  font-size: 20px;
+  font-weight: 900;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: #1e293b;
+  color: #fff;
+  cursor: pointer;
+}
+.key-btn:active { background: #334155; }
+
+/* ===== DECK BUILDER SCREEN ===== */
+#builder-screen {
+  background: #0b1120;
+}
+.builder-header {
+  padding: 10px 16px;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.builder-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.deck-counter {
+  font-size: 16px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(245, 197, 66, 0.16);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+.deck-counter.invalid {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border-color: #ef4444;
+}
+.preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.builder-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  overflow: hidden;
+}
+@media (max-width: 820px) {
+  .builder-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 220px 1fr;
+  }
+}
+.builder-deck-pane {
+  border-right: 1px solid rgba(255,255,255,0.1);
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.deck-stats-bar {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  font-size: 11px;
+  text-align: center;
+}
+.deck-stat-chip {
+  background: rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 5px 4px;
+  font-weight: 800;
+}
+.deck-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.deck-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.deck-item:hover { border-color: #f87171; }
+.deck-item-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+}
+.deck-item-left svg { width: 16px; height: 16px; flex-shrink: 0; }
+.deck-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-item-qty {
+  background: var(--gold);
+  color: #111827;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.builder-pool-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pool-filters {
+  padding: 10px 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-btn {
+  border: 1px solid rgba(255,255,255,0.18);
+  background: #1e293b;
+  color: #cbd5e1;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.filter-btn.active {
+  background: var(--gold);
+  color: #111827;
+  border-color: var(--gold);
+}
+.filter-btn svg { width: 14px; height: 14px; }
+
+.pool-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+.pool-card-cell {
+  height: 172px;
+  position: relative;
+}
+.pool-qty-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--gold);
+  color: #111827;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  z-index: 5;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TITLE SCREEN ================= -->
+<section id="title-screen" class="screen active">
+  <div class="title-card">
+    <div class="title-badge">SPEED DUEL × WORLD HISTORY</div>
+    <div class="title-logo">CHRONO DUEL EX</div>
+    <div class="title-sub">年号解放で格上を撃破せよ！ 自作20枚デッキで挑む本格カードバトル</div>
+
+    <div class="suit-legend">
+      <div class="suit-chip" id="leg-sword"><span>剣：戦争</span></div>
+      <div class="suit-chip" id="leg-cross"><span>十字架：条約</span></div>
+      <div class="suit-chip" id="leg-bulb"><span>電球：発明</span></div>
+      <div class="suit-chip" id="leg-skull"><span>ドクロ：革命</span></div>
+    </div>
+
+    <div class="settings-box">
+      <div class="setting-row">
+        <span>⚡ 年号解放の入力方式</span>
+        <div class="seg-group">
+          <button class="seg-btn active" id="set-input-choice" onclick="setInputMode('choice')">4択クイズ</button>
+          <button class="seg-btn" id="set-input-keypad" onclick="setInputMode('keypad')">4桁テンキー</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>👁 バトル中のカード年号</span>
+        <div class="seg-group">
+          <button class="seg-btn active" id="set-year-hide" onclick="setYearVisible(false)">隠す（暗記）</button>
+          <button class="seg-btn" id="set-year-show" onclick="setYearVisible(true)">表示（練習）</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>🔊 効果音</span>
+        <div class="seg-group">
+          <button class="seg-btn active" id="set-sfx-on" onclick="setSfx(true)">ON</button>
+          <button class="seg-btn" id="set-sfx-off" onclick="setSfx(false)">OFF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="title-actions">
+      <button class="btn btn-gold" onclick="startDuel()">⚔️ デュエル開始</button>
+      <button class="btn btn-blue" onclick="openBuilder()">🃏 デッキ編成</button>
+    </div>
+    <div class="deck-status-note" id="title-deck-note">現在のデッキ：20枚（世界史スタンダード）</div>
+  </div>
+</section>
+
+<!-- ================= DUEL SCREEN ================= -->
+<section id="duel-screen" class="screen">
+  <div class="duel-topbar">
+    <div class="lp-box player">
+      <div>
+        <div class="lp-label">YOU LP</div>
+        <div class="lp-num" id="p-lp">4000</div>
+        <div class="lp-bar-wrap"><div class="lp-bar" id="p-lp-bar"></div></div>
+      </div>
+      <div class="deck-mini" id="p-deck-cnt">山札 20</div>
+    </div>
+
+    <div class="center-hud">
+      <div class="phase-pill" id="phase-pill">TURN 1 / MAIN</div>
+      <button class="icon-btn" id="btn-mute" onclick="toggleSfx()">🔊</button>
+      <button class="icon-btn" onclick="confirmQuit()">✕ 終了</button>
+    </div>
+
+    <div class="lp-box enemy">
+      <div>
+        <div class="lp-label">CPU LP</div>
+        <div class="lp-num" id="e-lp">4000</div>
+        <div class="lp-bar-wrap"><div class="lp-bar" id="e-lp-bar"></div></div>
+      </div>
+      <div class="deck-mini" id="e-deck-cnt">山札 20</div>
+    </div>
+  </div>
+
+  <div class="duel-field">
+    <div class="enemy-hand-strip" id="enemy-hand-strip"></div>
+
+    <!-- Enemy Zones -->
+    <div class="field-side">
+      <div class="zone-row">
+        <div class="slot trap-slot" id="e-trap-0"><span class="slot-label">TRAP</span></div>
+        <div class="slot trap-slot" id="e-trap-1"><span class="slot-label">TRAP</span></div>
+      </div>
+      <div class="zone-row">
+        <div class="slot" id="e-mon-0" onclick="onEnemySlotClick(0)"><span class="slot-label">ENEMY</span></div>
+        <div class="slot" id="e-mon-1" onclick="onEnemySlotClick(1)"><span class="slot-label">ENEMY</span></div>
+        <div class="slot" id="e-mon-2" onclick="onEnemySlotClick(2)"><span class="slot-label">ENEMY</span></div>
+      </div>
+    </div>
+
+    <!-- Center Divider & Log -->
+    <div class="center-divider">
+      <div class="divider-line"></div>
+      <div class="battle-log-pill" id="battle-log">デュエル開始！手札をタップして召喚しよう</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Player Zones -->
+    <div class="field-side">
+      <div class="zone-row">
+        <div class="slot" id="p-mon-0" onclick="onPlayerSlotClick(0)"><span class="slot-label">MONSTER</span></div>
+        <div class="slot" id="p-mon-1" onclick="onPlayerSlotClick(1)"><span class="slot-label">MONSTER</span></div>
+        <div class="slot" id="p-mon-2" onclick="onPlayerSlotClick(2)"><span class="slot-label">MONSTER</span></div>
+      </div>
+      <div class="zone-row">
+        <div class="slot trap-slot" id="p-trap-0" onclick="onPlayerTrapClick(0)"><span class="slot-label">TRAP</span></div>
+        <div class="slot trap-slot" id="p-trap-1" onclick="onPlayerTrapClick(1)"><span class="slot-label">TRAP</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Bar for Selected Card -->
+  <div class="action-bar" id="action-bar"></div>
+
+  <!-- Bottom Hand & Phase Controls -->
+  <div class="player-dock">
+    <div class="hand-fan" id="player-hand"></div>
+    <div class="dock-controls">
+      <div class="boost-badge" id="boost-badge">⚡ 年号解放：使用可</div>
+      <button class="btn btn-red" id="btn-battle" onclick="enterBattlePhase()">⚔️ バトルへ</button>
+      <button class="btn btn-dark" id="btn-endturn" onclick="endPlayerTurn()">ターン終了 ▸</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DECK BUILDER SCREEN ================= -->
+<section id="builder-screen" class="screen">
+  <div class="builder-header">
+    <div class="builder-title-group">
+      <button class="btn btn-dark" style="padding:8px 14px;font-size:13px;" onclick="closeBuilder()">← 戻る</button>
+      <div style="font-size:18px;font-weight:900;">デッキ編成（同名3枚まで）</div>
+      <div class="deck-counter" id="builder-count">20 / 20枚</div>
+    </div>
+    <div class="preset-row">
+      <button class="filter-btn" onclick="applyPreset('standard')">プリセット：バランス</button>
+      <button class="filter-btn" onclick="applyPreset('aggro')">プリセット：剣速攻</button>
+      <button class="filter-btn" onclick="applyPreset('control')">プリセット：罠＆革命</button>
+      <button class="filter-btn" style="color:#fca5a5;" onclick="clearDeck()">全クリア</button>
+    </div>
+  </div>
+
+  <div class="builder-body">
+    <div class="builder-deck-pane">
+      <div class="deck-stats-bar" id="deck-stats-bar"></div>
+      <div class="deck-list" id="deck-list"></div>
+    </div>
+    <div class="builder-pool-pane">
+      <div class="pool-filters" id="pool-filters"></div>
+      <div class="pool-grid" id="pool-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FX & MODALS ================= -->
+<div class="cutin-banner" id="cutin-banner">
+  <div class="cutin-title" id="cutin-title">CHRONO BOOST!!</div>
+  <div class="cutin-sub" id="cutin-sub">ATK +1000</div>
+</div>
+
+<!-- Chrono Boost Modal -->
+<div class="modal-backdrop" id="boost-modal">
+  <div class="modal-box">
+    <div class="modal-title">⚡ 年号解放（CHRONO BOOST）</div>
+    <div class="modal-desc" id="boost-question">この出来事の西暦年号を当てると、このバトル中 <b>ATK +1000</b>！</div>
+
+    <div class="boost-mode-tabs">
+      <button class="seg-btn active" id="modal-tab-choice" onclick="switchBoostModalMode('choice')">4択モード</button>
+      <button class="seg-btn" id="modal-tab-keypad" onclick="switchBoostModalMode('keypad')">4桁テンキー</button>
+    </div>
+
+    <div id="boost-choice-area">
+      <div class="choice-grid" id="boost-choices"></div>
+    </div>
+
+    <div id="boost-keypad-area" style="display:none;">
+      <div class="keypad-display" id="keypad-display">----</div>
+      <div class="keypad-grid" id="keypad-grid"></div>
+    </div>
+
+    <button class="btn btn-dark" style="width:100%;padding:10px;font-size:13px;" onclick="cancelBoostAndNormalAttack()">解放せず通常攻撃する</button>
+  </div>
+</div>
+
+<!-- Attack Confirm Modal -->
+<div class="modal-backdrop" id="attack-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="atk-modal-title">⚔️ 攻撃宣言！</div>
+    <div class="modal-desc" id="atk-modal-desc"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-gold" id="btn-do-boost" onclick="openBoostQuiz()">⚡ 年号解放で攻撃（正解で ATK +1000）</button>
+      <button class="btn btn-red" onclick="executeNormalAttack()">⚔️ そのまま攻撃する</button>
+      <button class="btn btn-dark" onclick="closeAttackModal()">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- Trap Trigger Modal -->
+<div class="modal-backdrop" id="trap-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="color:#e879f9;">🔮 リバースカード発動チャンス！</div>
+    <div class="modal-desc" id="trap-modal-desc"></div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn btn-purple" id="btn-trap-yes" style="flex:1;">リバースカードオープン！</button>
+      <button class="btn btn-dark" id="btn-trap-no" style="flex:1;">発動しない</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-backdrop" id="result-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="result-title" style="font-size:28px;">VICTORY!!</div>
+    <div class="modal-desc" id="result-desc"></div>
+    <div id="result-review" style="max-height:170px;overflow-y:auto;text-align:left;background:rgba(0,0,0,0.35);padding:10px;border-radius:10px;margin-bottom:14px;font-size:12px;line-height:1.6;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-gold" style="flex:1;" onclick="rematch()">もう一度デュエル</button>
+      <button class="btn btn-dark" style="flex:1;" onclick="goToTitle()">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. CUSTOM SVG ICONS (剣 / 十字架 / 電球 / ドクロ)
+========================================================= */
+const SUIT_META = {
+  sword: { name: '剣（戦争）', color: '#dc2626' },
+  cross: { name: '十字架（条約）', color: '#2563eb' },
+  bulb:  { name: '電球（発明）', color: '#d97706' },
+  skull: { name: 'ドクロ（革命）', color: '#7e22ce' }
+};
+
+function suitSVG(suit, cls = '') {
+  const c = SUIT_META[suit].color;
+  if (suit === 'sword') {
+    return `<svg class="${cls}" viewBox="0 0 24 24" fill="${c}"><path d="M21 3l-2 6-8.5 8.5 2 2-1.5 1.5-3-3-3.5 3.5-2-2L6 16l-3-3 1.5-1.5 2 2L15 5l6-2z"/></svg>`;
+  }
+  if (suit === 'cross') {
+    return `<svg class="${cls}" viewBox="0 0 24 24" fill="${c}"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6V2z"/></svg>`;
+  }
+  if (suit === 'bulb') {
+    return `<svg class="${cls}" viewBox="0 0 24 24" fill="${c}"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-3 18h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="${c}"><path d="M12 2C7.03 2 3 5.58 3 10c0 2.52 1.32 4.76 3.38 6.23L6 20a1 1 0 0 0 1 1h2v-2h2v2h2v-2h2v2h2a1 1 0 0 0 1-1l-.38-3.77C19.68 14.76 21 12.52 21 10c0-4.42-4.03-8-9-8zM8.5 12a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5zm7 0a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5z"/></svg>`;
+}
+
+/* =========================================================
+   2. WORLD HISTORY 50-CARD DATABASE (ALL 4-DIGIT AD YEARS)
+========================================================= */
+const CARDS = [
+  // --- SWORD (剣：戦争・覇権 14枚) ---
+  { id:'sw01', name:'第1回十字軍', year:1096, suit:'sword', type:'monster', level:3, atk:1400, def:1000, desc:'聖地エルサレム奪還を掲げた遠征。' },
+  { id:'sw02', name:'モンゴル帝国成立', year:1206, suit:'sword', type:'monster', level:4, atk:1600, def:1200, desc:'チンギス＝ハンが遊牧民を統一。' },
+  { id:'sw03', name:'百年戦争勃発', year:1337, suit:'sword', type:'monster', level:4, atk:1500, def:1100, desc:'英仏間の長期戦争。ジャンヌ＝ダルクが活躍。' },
+  { id:'sw04', name:'ビザンツ帝国滅亡', year:1453, suit:'sword', type:'monster', level:6, atk:2400, def:1800, desc:'オスマン帝国がコンスタンティノープルを陥落。' },
+  { id:'sw05', name:'レパントの海戦', year:1571, suit:'sword', type:'monster', level:4, atk:1500, def:1300, desc:'スペイン艦隊らがオスマン海軍を破る。' },
+  { id:'sw06', name:'アルマダの海戦', year:1588, suit:'sword', type:'monster', level:4, atk:1600, def:1200, desc:'イギリスがスペインの無敵艦隊を撃破。' },
+  { id:'sw07', name:'三十年戦争勃発', year:1618, suit:'sword', type:'monster', level:6, atk:2300, def:1700, desc:'ドイツを主戦場とした欧州最大の宗教戦争。' },
+  { id:'sw08', name:'七年戦争勃発', year:1756, suit:'sword', type:'monster', level:4, atk:1500, def:1200, desc:'欧州・北米・インドに波及した世界規模の戦争。' },
+  { id:'sw09', name:'アウステルリッツの戦い', year:1805, suit:'sword', type:'monster', level:6, atk:2500, def:1800, desc:'ナポレオンが露墺連合軍を破った三帝会戦。' },
+  { id:'sw10', name:'アヘン戦争', year:1840, suit:'sword', type:'monster', level:6, atk:2400, def:1600, desc:'イギリスと清が衝突。中国近代化の契機。' },
+  { id:'sw11', name:'南北戦争勃発', year:1861, suit:'sword', type:'monster', level:6, atk:2300, def:1900, desc:'奴隷制と保護貿易をめぐるアメリカの内戦。' },
+  { id:'sw12', name:'第一次世界大戦', year:1914, suit:'sword', type:'monster', level:7, atk:2800, def:2200, desc:'サライェヴォ事件を契機に勃発した総力戦。' },
+  { id:'sw13', name:'第二次世界大戦', year:1939, suit:'sword', type:'monster', level:8, atk:3000, def:2500, desc:'ドイツのポーランド侵攻から始まった人類最大の戦争。' },
+  { id:'sw14', name:'朝鮮戦争勃発', year:1950, suit:'sword', type:'monster', level:6, atk:2500, def:2000, desc:'冷戦下で東西陣営が軍事衝突した熱戦。' },
+
+  // --- CROSS (十字架：条約・外交・秩序 13枚) ---
+  { id:'cr01', name:'カノッサの屈辱', year:1077, suit:'cross', type:'monster', level:3, atk:1100, def:1800, desc:'教皇グレゴリウス7世に皇帝が謝罪。鉄壁の守備。' },
+  { id:'cr02', name:'トルデシリャス条約', year:1494, suit:'cross', type:'monster', level:3, atk:1200, def:1700, desc:'西・葡が世界の勢力圏を分界線で分割。' },
+  { id:'cr03', name:'アウクスブルクの和議', year:1555, suit:'cross', type:'trap', effect:'negate_heal', shortFx:'攻撃無効＋LP+500', desc:'【罠】相手の攻撃を無効にし、自分のLPを500回復。' },
+  { id:'cr04', name:'ナントの勅令', year:1598, suit:'cross', type:'spell', effect:'heal_1000', shortFx:'自分のLP+1000', desc:'【魔法】ユグノーに信仰の自由を保障。自分のLP+1000。' },
+  { id:'cr05', name:'ウェストファリア条約', year:1648, suit:'cross', type:'monster', level:6, atk:2000, def:2600, onSummon:'heal_600', shortFx:'召喚時LP+600', desc:'主権国家体制の確立。召喚時に自分のLP+600。' },
+  { id:'cr06', name:'ユトレヒト条約', year:1713, suit:'cross', type:'trap', effect:'weaken_800', shortFx:'攻撃相手のATK-800', desc:'【罠】攻撃してきた相手モンスターのATKを永続で800下げる。' },
+  { id:'cr07', name:'ウィーン会議', year:1815, suit:'cross', type:'monster', level:6, atk:2100, def:2500, desc:'メッテルニヒ主導の復古主義体制。' },
+  { id:'cr08', name:'モンロー宣言', year:1823, suit:'cross', type:'trap', effect:'negate_only', shortFx:'攻撃無効＋1ドロー', desc:'【罠】欧州との相互不干渉。相手の攻撃を無効にし1枚ドロー。' },
+  { id:'cr09', name:'南京条約', year:1842, suit:'cross', type:'spell', effect:'debuff_600', shortFx:'相手1体のATK-600', desc:'【魔法】清と英の不平等条約。相手1体のATKを600下げる。' },
+  { id:'cr10', name:'ベルリン会議', year:1878, suit:'cross', type:'monster', level:4, atk:1300, def:1900, desc:'ビスマルクが露土戦争の調停を主導。' },
+  { id:'cr11', name:'ヴェルサイユ条約', year:1919, suit:'cross', type:'trap', effect:'destroy_attacker', shortFx:'攻撃モンスターを破壊', desc:'【罠】ドイツに巨額の賠償。攻撃してきた相手を即座に破壊！' },
+  { id:'cr12', name:'ロカルノ条約', year:1925, suit:'cross', type:'spell', effect:'buff_all_300', shortFx:'味方全体ATK+300', desc:'【魔法】欧州の緊張緩和。自分の全モンスターATK+300。' },
+  { id:'cr13', name:'国際連合発足', year:1945, suit:'cross', type:'monster', level:7, atk:2400, def:2800, onSummon:'heal_800', shortFx:'召喚時LP+800', desc:'平和維持機構の誕生。召喚時に自分のLP+800。' },
+
+  // --- BULB (電球：発明・発見・経済 11枚) ---
+  { id:'bu01', name:'マグナ＝カルタ', year:1215, suit:'bulb', type:'monster', level:3, atk:1300, def:1500, desc:'イギリス立憲政治の原点となった大憲章。' },
+  { id:'bu02', name:'活版印刷術の発明', year:1450, suit:'bulb', type:'spell', effect:'draw_2', shortFx:'デッキから2枚ドロー', desc:'【魔法】グーテンベルクの偉業。デッキからカードを2枚ドロー！' },
+  { id:'bu03', name:'コロンブス新大陸到達', year:1492, suit:'bulb', type:'monster', level:4, atk:1500, def:1300, onSummon:'draw_1', shortFx:'召喚時1枚ドロー', desc:'大航海時代の幕開け。召喚時に1枚ドロー。' },
+  { id:'bu04', name:'ガマ・インド航路開拓', year:1498, suit:'bulb', type:'monster', level:3, atk:1400, def:1200, desc:'ヴァスコ＝ダ＝ガマがカリカットに到達。' },
+  { id:'bu05', name:'マゼラン世界周航出発', year:1519, suit:'bulb', type:'monster', level:4, atk:1500, def:1100, desc:'地球球体説を実証した大航海。' },
+  { id:'bu06', name:'英東インド会社設立', year:1600, suit:'bulb', type:'spell', effect:'draw1_buff200', shortFx:'1ドロー＆味方ATK+200', desc:'【魔法】アジア貿易の拠点。1枚ドローし味方全体ATK+200。' },
+  { id:'bu07', name:'ニュートン万有引力', year:1687, suit:'bulb', type:'spell', effect:'buff_one_700', shortFx:'味方1体のATK+700', desc:'【魔法】『プリンキピア』刊行。自分のモンスター1体のATK+700。' },
+  { id:'bu08', name:'ワット蒸気機関改良', year:1769, suit:'bulb', type:'spell', effect:'draw_2', shortFx:'デッキから2枚ドロー', desc:'【魔法】産業革命の動力源。デッキからカードを2枚ドロー！' },
+  { id:'bu09', name:'スエズ運河開通', year:1869, suit:'bulb', type:'monster', level:4, atk:1600, def:1400, desc:'地中海と紅海を結びアジア航路を大幅短縮。' },
+  { id:'bu10', name:'ライト兄弟初飛行', year:1903, suit:'bulb', type:'monster', level:4, atk:1700, def:1000, desc:'人類初の動力飛行に成功。速攻アタッカー。' },
+  { id:'bu11', name:'アポロ11号月面着陸', year:1969, suit:'bulb', type:'monster', level:7, atk:2700, def:2100, onSummon:'draw_1', shortFx:'召喚時1枚ドロー', desc:'人類初の月面到達。召喚時に1枚ドロー。' },
+
+  // --- SKULL (ドクロ：革命・改革・崩壊 12枚) ---
+  { id:'sk01', name:'黒死病の大流行', year:1347, suit:'skull', type:'trap', effect:'destroy_attacker', shortFx:'攻撃モンスターを破壊', desc:'【罠】ペストが欧州を席巻。攻撃してきた相手を即座に破壊！' },
+  { id:'sk02', name:'ルターの宗教改革', year:1517, suit:'skull', type:'monster', level:4, atk:1500, def:1200, desc:'九十五カ条の論題でカトリック教会を批判。' },
+  { id:'sk03', name:'ピューリタン革命', year:1642, suit:'skull', type:'monster', level:4, atk:1600, def:1100, desc:'クロムウェルら議会派が絶対王政を打倒。' },
+  { id:'sk04', name:'名誉革命', year:1688, suit:'skull', type:'spell', effect:'destroy_trap', shortFx:'相手の伏せ罠を全破壊', desc:'【魔法】無血で権利の章典へ。相手の伏せ罠をすべて破壊！' },
+  { id:'sk05', name:'アメリカ独立宣言', year:1776, suit:'skull', type:'monster', level:6, atk:2300, def:1800, desc:'ジェファソン起草。人民主権と抵抗権を宣言。' },
+  { id:'sk06', name:'フランス革命', year:1789, suit:'skull', type:'monster', level:7, atk:2600, def:2000, onSummon:'enemy_debuff_300', shortFx:'召喚時相手全体ATK-300', desc:'バスティーユ襲撃。召喚時、相手全員のATK-300。' },
+  { id:'sk07', name:'二月革命', year:1848, suit:'skull', type:'spell', effect:'destroy_enemy_mon', shortFx:'相手モンスター1体破壊', desc:'【魔法】ウィーン体制崩壊の引き金。相手モンスター1体を破壊！' },
+  { id:'sk08', name:'インド大反乱', year:1857, suit:'skull', type:'monster', level:4, atk:1600, def:1300, desc:'シパーヒーの蜂起。ムガル帝国滅亡へ。' },
+  { id:'sk09', name:'辛亥革命', year:1911, suit:'skull', type:'monster', level:4, atk:1700, def:1200, desc:'武昌蜂起から中華民国樹立へ至る革命。' },
+  { id:'sk10', name:'ロシア革命', year:1917, suit:'skull', type:'monster', level:7, atk:2700, def:1900, desc:'レーニンが世界初の社会主義政権を樹立。' },
+  { id:'sk11', name:'世界恐慌', year:1929, suit:'skull', type:'trap', effect:'crash_all', shortFx:'攻撃無効＆相手全体ATK-400', desc:'【罠】暗黒の木曜日。攻撃を無効にし相手全員のATK-400！' },
+  { id:'sk12', name:'ベルリンの壁崩壊', year:1989, suit:'skull', type:'spell', effect:'destroy_mon_and_trap', shortFx:'相手モンスター＆罠を各1破壊', desc:'【魔法】東西冷戦の終結。相手のモンスター1体と罠1枚を破壊！' }
+];
+
+const CARD_MAP = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+const PRESETS = {
+  standard: {
+    name: '世界史スタンダード',
+    ids: ['sw02','sw06','sw04','sw09','sw12','cr01','cr05','cr08','cr11','cr12','bu02','bu03','bu06','bu07','bu10','sk03','sk06','sk07','sk09','sk11']
+  },
+  aggro: {
+    name: '覇権の剣（高火力速攻）',
+    ids: ['sw02','sw02','sw06','sw06','sw09','sw10','sw12','sw13','bu03','bu03','bu07','bu07','bu08','bu10','bu10','sk04','sk07','sk09','sk09','cr12']
+  },
+  control: {
+    name: '革命と条約（罠コントロール）',
+    ids: ['cr01','cr01','cr03','cr03','cr05','cr06','cr08','cr10','cr11','cr11','cr13','bu02','bu06','bu08','sk01','sk06','sk07','sk11','sk11','sk12']
+  }
+};
+
+/* =========================================================
+   3. SOUND ENGINE (Web Audio API — Zero External Files)
+========================================================= */
+let audioCtx = null;
+const settings = {
+  inputMode: 'choice', // 'choice' | 'keypad'
+  showYear: false,
+  sfx: true
+};
+
+function ensureAudio() {
+  if (!settings.sfx) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, dur, type = 'triangle', vol = 0.12, slideTo = null, delay = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+const SFX = {
+  draw:   () => playTone(520, 0.09, 'sine', 0.08, 860),
+  summon: () => { playTone(140, 0.22, 'sawtooth', 0.14, 55); playTone(440, 0.14, 'triangle', 0.09, 660, 0.04); },
+  spell:  () => { playTone(520, 0.15, 'sine', 0.1, 1040); playTone(780, 0.2, 'triangle', 0.09, 1320, 0.08); },
+  trap:   () => { playTone(260, 0.12, 'sawtooth', 0.13, 880); playTone(880, 0.22, 'square', 0.09, 440, 0.1); },
+  hit:    () => { playTone(160, 0.18, 'sawtooth', 0.18, 42); playTone(90, 0.25, 'square', 0.14, 30, 0.03); },
+  boost:  () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.11, null, i * 0.055)); },
+  fail:   () => { playTone(220, 0.2, 'sawtooth', 0.11, 120); },
+  lpTick: () => playTone(920, 0.03, 'square', 0.04),
+  win:    () => { [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.26, 'triangle', 0.12, null, i * 0.08)); }
+};
+
+/* =========================================================
+   4. STATE & STORAGE
+========================================================= */
+let playerDeckIds = [];
+let activePresetName = 'カスタムデッキ';
+
+function loadSavedDeck() {
+  try {
+    const raw = localStorage.getItem('chrono_duel_ex_deck_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === 20 && parsed.every(id => CARD_MAP[id])) {
+        playerDeckIds = parsed;
+        activePresetName = '保存済みカスタムデッキ';
+        updateTitleDeckNote();
+        return;
+      }
+    }
+  } catch (e) {}
+  playerDeckIds = [...PRESETS.standard.ids];
+  activePresetName = PRESETS.standard.name;
+  updateTitleDeckNote();
+}
+
+function saveDeck() {
+  try {
+    if (playerDeckIds.length === 20) {
+      localStorage.setItem('chrono_duel_ex_deck_v1', JSON.stringify(playerDeckIds));
+    }
+  } catch (e) {}
+  updateTitleDeckNote();
+}
+
+function updateTitleDeckNote() {
+  const el = document.getElementById('title-deck-note');
+  if (el) el.textContent = `現在のデッキ：${playerDeckIds.length}枚（${activePresetName}）`;
+}
+
+// Game State
+let G = null;
+
+function createCardInstance(cardId) {
+  const base = CARD_MAP[cardId];
+  return {
+    uid: Math.random().toString(36).slice(2, 10),
+    ...base,
+    curAtk: base.atk || 0,
+    curDef: base.def || 0,
+    pos: 'ATK', // 'ATK' | 'DEF'
+    attacked: false,
+    summonedTurn: 0,
+    changedPos: false,
+    boosted: false,
+    tempBoost: 0
+  };
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function centuryStr(year) {
+  return Math.floor((year - 1) / 100) + 1 + 'th';
+}
+
+/* =========================================================
+   5. SETTINGS & NAVIGATION
+========================================================= */
+function setInputMode(mode) {
+  settings.inputMode = mode;
+  document.getElementById('set-input-choice').classList.toggle('active', mode === 'choice');
+  document.getElementById('set-input-keypad').classList.toggle('active', mode === 'keypad');
+}
+function setYearVisible(show) {
+  settings.showYear = show;
+  document.getElementById('set-year-show').classList.toggle('active', show);
+  document.getElementById('set-year-hide').classList.toggle('active', !show);
+}
+function setSfx(on) {
+  settings.sfx = on;
+  document.getElementById('set-sfx-on').classList.toggle('active', on);
+  document.getElementById('set-sfx-off').classList.toggle('active', !on);
+  document.getElementById('btn-mute').textContent = on ? '🔊' : '🔇';
+}
+function toggleSfx() { setSfx(!settings.sfx); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goToTitle() {
+  document.getElementById('result-modal').classList.remove('open');
+  showScreen('title-screen');
+}
+
+function confirmQuit() {
+  if (confirm('デュエルを中断してタイトルへ戻りますか？')) {
+    G = null;
+    showScreen('title-screen');
+  }
+}
+
+/* =========================================================
+   6. DUEL CORE LOGIC
+========================================================= */
+function startDuel() {
+  if (playerDeckIds.length !== 20) {
+    alert('デッキはちょうど20枚で組んでください！');
+    openBuilder();
+    return;
+  }
+  ensureAudio();
+  document.getElementById('result-modal').classList.remove('open');
+
+  const cpuPool = shuffle([...PRESETS.standard.ids, ...PRESETS.aggro.ids]).slice(0, 20);
+  // Ensure CPU always has a solid balanced deck
+  const cpuDeck = shuffle(Math.random() < 0.5 ? PRESETS.standard.ids : PRESETS.aggro.ids);
+
+  G = {
+    turn: 1,
+    phase: 'MAIN', // 'MAIN' | 'BATTLE' | 'ENEMY' | 'OVER'
+    busy: false,
+    p: { lp: 4000, deck: shuffle(playerDeckIds), hand: [], mon: [null, null, null], trap: [null, null], normalSummoned: false, boostUsed: false },
+    e: { lp: 4000, deck: cpuDeck, hand: [], mon: [null, null, null], trap: [null, null], normalSummoned: false },
+    selectedHandIdx: null,
+    selectedFieldIdx: null,
+    tributePendingHandIdx: null,
+    attackerIdx: null,
+    pendingAttack: null, // { attackerIdx, targetIdx } (targetIdx: -1 for direct)
+    quizHistory: [] // { name, year, ok }
+  };
+
+  for (let i = 0; i < 5; i++) {
+    drawCard('p', true);
+    drawCard('e', true);
+  }
+
+  showScreen('duel-screen');
+  document.getElementById('p-lp').textContent = '4000';
+  document.getElementById('e-lp').textContent = '4000';
+  renderDuel();
+  showCutin('DUEL START!!', '先攻1ターン目は召喚＆伏せで盤面を整えよう');
+  setLog('あなたのターン（先攻）。手札をタップして召喚・発動しよう！');
+}
+
+function rematch() {
+  startDuel();
+}
+
+function drawCard(side, silent = false) {
+  const S = G[side];
+  if (S.deck.length === 0) {
+    endDuel(side === 'p' ? 'e' : 'p', '山札切れ（デッキアウト）');
+    return null;
+  }
+  const id = S.deck.pop();
+  const inst = createCardInstance(id);
+  S.hand.push(inst);
+  if (!silent) SFX.draw();
+  return inst;
+}
+
+function setLog(msg) {
+  document.getElementById('battle-log').textContent = msg;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function showCutin(title, sub = '', duration = 900) {
+  const el = document.getElementById('cutin-banner');
+  document.getElementById('cutin-title').textContent = title;
+  document.getElementById('cutin-sub').textContent = sub;
+  el.classList.add('show');
+  return new Promise(res => {
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(res, 180);
+    }, duration);
+  });
+}
+
+function triggerShake() {
+  const sc = document.getElementById('duel-screen');
+  sc.classList.remove('shake');
+  void sc.offsetWidth;
+  sc.classList.add('shake');
+}
+
+function spawnFloatDmg(text, targetEl, isHeal = false) {
+  const rect = targetEl ? targetEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  const div = document.createElement('div');
+  div.className = 'float-dmg' + (isHeal ? ' heal' : '');
+  div.textContent = text;
+  div.style.left = (rect.left + rect.width / 2) + 'px';
+  div.style.top = (rect.top + rect.height / 2) + 'px';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 980);
+}
+
+async function changeLP(side, delta) {
+  if (!G || G.phase === 'OVER') return;
+  const S = G[side];
+  const from = S.lp;
+  const to = Math.max(0, Math.min(8000, from + delta));
+  S.lp = to;
+
+  const numEl = document.getElementById(side === 'p' ? 'p-lp' : 'e-lp');
+  const barEl = document.getElementById(side === 'p' ? 'p-lp-bar' : 'e-lp-bar');
+  spawnFloatDmg((delta > 0 ? '+' : '') + delta, numEl, delta > 0);
+  if (delta < 0) triggerShake();
+
+  const steps = 14;
+  for (let i = 1; i <= steps; i++) {
+    const val = Math.round(from + (to - from) * (i / steps));
+    numEl.textContent = val;
+    barEl.style.width = Math.min(100, (val / 4000) * 100) + '%';
+    if (i % 3 === 0) SFX.lpTick();
+    await sleep(22);
+  }
+  numEl.textContent = to;
+  barEl.style.width = Math.min(100, (to / 4000) * 100) + '%';
+
+  if (to <= 0) {
+    endDuel(side === 'p' ? 'e' : 'p', side === 'p' ? 'あなたのLPが0になった…' : '相手のLPを0にした！');
+  }
+}
+
+/* =========================================================
+   7. RENDERING
+========================================================= */
+function cardHTML(c, opts = {}) {
+  const showYear = opts.forceYear || settings.showYear || c.boosted;
+  const isHigh = c.type === 'monster' && c.level >= 5;
+  const effAtk = c.type === 'monster' ? (c.curAtk + (c.tempBoost || 0)) : 0;
+  const atkBuffed = c.type === 'monster' && effAtk > c.atk;
+
+  let classes = `card suit-${c.suit} type-${c.type}`;
+  if (isHigh) classes += ' high-tier';
+  if (c.boosted || c.tempBoost > 0) classes += ' boosted';
+  if (opts.onField && c.pos === 'DEF') classes += ' defense-mode';
+  if (opts.canAttack) classes += ' can-attack';
+  if (opts.onField && c.attacked) classes += ' attacked';
+
+  const topRight = c.type === 'monster'
+    ? `<span class="card-stars">${'★'.repeat(Math.min(c.level, 8))}</span>`
+    : `<span class="card-type-tag ${c.type === 'spell' ? 'tag-spell' : 'tag-trap'}">${c.type === 'spell' ? '魔法' : '罠'}</span>`;
+
+  const bottomBar = c.type === 'monster'
+    ? `<div class="card-stats">
+         <span class="stat-atk ${atkBuffed ? 'stat-buff' : ''}">⚔${effAtk}</span>
+         <span class="stat-def">🛡${c.curDef}</span>
+       </div>`
+    : `<div class="card-effect-mini">${c.shortFx}</div>`;
+
+  return `
+    <div class="${classes}">
+      <div class="card-top">
+        <div class="card-corner" style="color:${SUIT_META[c.suit].color}">
+          ${suitSVG(c.suit)}
+          <span>${centuryStr(c.year)}</span>
+        </div>
+        ${topRight}
+      </div>
+      <div class="card-center">
+        ${suitSVG(c.suit, 'card-watermark')}
+        <div class="card-name">${c.name}</div>
+        <div class="card-year-pill ${showYear ? '' : 'hidden-year'}">${showYear ? c.year + '年' : '????年'}</div>
+      </div>
+      ${bottomBar}
+    </div>
+  `;
+}
+
+function renderDuel() {
+  if (!G) return;
+
+  // HUD
+  document.getElementById('p-deck-cnt').textContent = `山札 ${G.p.deck.length}`;
+  document.getElementById('e-deck-cnt').textContent = `山札 ${G.e.deck.length}`;
+  const pill = document.getElementById('phase-pill');
+  pill.className = 'phase-pill';
+  if (G.phase === 'MAIN') { pill.textContent = `TURN ${G.turn} / MAIN`; }
+  else if (G.phase === 'BATTLE') { pill.textContent = `TURN ${G.turn} / BATTLE`; pill.classList.add('battle'); }
+  else if (G.phase === 'ENEMY') { pill.textContent = `TURN ${G.turn} / ENEMY`; pill.classList.add('enemy'); }
+  else { pill.textContent = 'DUEL OVER'; }
+
+  const bb = document.getElementById('boost-badge');
+  bb.textContent = G.p.boostUsed ? '⚡ 年号解放：使用済' : '⚡ 年号解放：使用可';
+  bb.classList.toggle('used', G.p.boostUsed);
+
+  const canEnterBattle = G.phase === 'MAIN' && G.turn > 1 && G.p.mon.some(m => m && m.pos === 'ATK' && !m.attacked) && !G.busy;
+  document.getElementById('btn-battle').disabled = !canEnterBattle;
+  document.getElementById('btn-endturn').disabled = (G.phase !== 'MAIN' && G.phase !== 'BATTLE') || G.busy;
+
+  // Enemy Hand Strip
+  const eh = document.getElementById('enemy-hand-strip');
+  eh.innerHTML = G.e.hand.map(() => `<div class="mini-card-back"></div>`).join('');
+
+  // Enemy Traps
+  for (let i = 0; i < 2; i++) {
+    const slot = document.getElementById(`e-trap-${i}`);
+    slot.innerHTML = G.e.trap[i]
+      ? `<div class="card-facedown">SET<small>TRAP</small></div>`
+      : `<span class="slot-label">TRAP</span>`;
+  }
+
+  // Enemy Monsters
+  const isSelectingTarget = G.phase === 'BATTLE' && G.attackerIdx !== null;
+  for (let i = 0; i < 3; i++) {
+    const slot = document.getElementById(`e-mon-${i}`);
+    const m = G.e.mon[i];
+    slot.className = 'slot';
+    if (isSelectingTarget && m) slot.classList.add('highlight-attack');
+    slot.innerHTML = m ? cardHTML(m, { onField: true }) : `<span class="slot-label">ENEMY</span>`;
+  }
+
+  // Player Monsters
+  for (let i = 0; i < 3; i++) {
+    const slot = document.getElementById(`p-mon-${i}`);
+    const m = G.p.mon[i];
+    slot.className = 'slot';
+    if (G.tributePendingHandIdx !== null && m) slot.classList.add('highlight-tribute');
+    const canAtk = G.phase === 'BATTLE' && m && m.pos === 'ATK' && !m.attacked;
+    if (G.attackerIdx === i) slot.classList.add('highlight-summon');
+    slot.innerHTML = m ? cardHTML(m, { onField: true, canAttack: canAtk }) : `<span class="slot-label">MONSTER</span>`;
+  }
+
+  // Player Traps
+  for (let i = 0; i < 2; i++) {
+    const slot = document.getElementById(`p-trap-${i}`);
+    const t = G.p.trap[i];
+    slot.innerHTML = t
+      ? `<div class="card-facedown">SET<small>${t.name.slice(0,6)}</small></div>`
+      : `<span class="slot-label">TRAP</span>`;
+  }
+
+  // Player Hand (Playing-card Fan Layout)
+  const handEl = document.getElementById('player-hand');
+  const count = G.p.hand.length;
+  handEl.innerHTML = '';
+  G.p.hand.forEach((c, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'hand-card-wrap' + (G.selectedHandIdx === idx ? ' selected' : '');
+    const mid = (count - 1) / 2;
+    const offset = idx - mid;
+    const deg = offset * Math.min(5.5, 22 / Math.max(count, 1));
+    const lift = Math.abs(offset) * 3.5;
+    wrap.style.transform = `translateY(${lift}px) rotate(${deg}deg)`;
+    wrap.style.zIndex = idx + 1;
+    wrap.innerHTML = cardHTML(c);
+    wrap.onclick = () => onHandCardClick(idx);
+    handEl.appendChild(wrap);
+  });
+
+  renderActionBar();
+}
+
+function renderActionBar() {
+  const bar = document.getElementById('action-bar');
+  bar.innerHTML = '';
+  bar.classList.remove('open');
+  if (!G || G.busy) return;
+
+  // Tribute selection prompt
+  if (G.tributePendingHandIdx !== null) {
+    const c = G.p.hand[G.tributePendingHandIdx];
+    bar.classList.add('open');
+    bar.innerHTML = `
+      <div class="action-card-info">
+        <div class="action-card-title">🔥 リリース召喚：${c.name}</div>
+        <div class="action-card-desc">光っている自分のモンスターを1体タップして生贄にしよう（古い時代 or 同シンボルならATK+400！）</div>
+      </div>
+      <button class="btn btn-dark" onclick="cancelSelection()">キャンセル</button>
+    `;
+    return;
+  }
+
+  // Selected Hand Card in MAIN phase
+  if (G.phase === 'MAIN' && G.selectedHandIdx !== null) {
+    const c = G.p.hand[G.selectedHandIdx];
+    if (!c) return;
+    bar.classList.add('open');
+    const emptyMon = G.p.mon.indexOf(null);
+    const hasMon = G.p.mon.some(Boolean);
+    const emptyTrap = G.p.trap.indexOf(null);
+
+    let btns = '';
+    if (c.type === 'monster') {
+      if (c.level <= 4) {
+        const ok = !G.p.normalSummoned && emptyMon !== -1;
+        btns += `<button class="btn btn-gold" ${ok ? '' : 'disabled'} onclick="summonLow('ATK')">⚔️ 攻撃表示で召喚</button>`;
+        btns += `<button class="btn btn-blue" ${ok ? '' : 'disabled'} onclick="summonLow('DEF')">🛡 守備表示で召喚</button>`;
+      } else {
+        const ok = !G.p.normalSummoned && hasMon;
+        btns += `<button class="btn btn-gold" ${ok ? '' : 'disabled'} onclick="beginTributeSummon()">🔥 1体リリースして召喚</button>`;
+      }
+    } else if (c.type === 'spell') {
+      btns += `<button class="btn btn-gold" onclick="castPlayerSpell()">✨ 魔法を発動</button>`;
+    } else if (c.type === 'trap') {
+      btns += `<button class="btn btn-purple" ${emptyTrap !== -1 ? '' : 'disabled'} onclick="setPlayerTrap()">🔮 裏向きでセット</button>`;
+    }
+    btns += `<button class="btn btn-dark" onclick="cancelSelection()">閉じる</button>`;
+
+    bar.innerHTML = `
+      <div class="action-card-info">
+        <div class="action-card-title">${c.name} ${c.type === 'monster' ? `(★${c.level} ATK ${c.atk} / DEF ${c.def})` : ''}</div>
+        <div class="action-card-desc">${c.desc}</div>
+      </div>
+      ${btns}
+    `;
+    return;
+  }
+
+  // Selected Player Field Monster in MAIN phase (Position change)
+  if (G.phase === 'MAIN' && G.selectedFieldIdx !== null) {
+    const m = G.p.mon[G.selectedFieldIdx];
+    if (!m) return;
+    bar.classList.add('open');
+    const canSwitch = m.summonedTurn < G.turn && !m.changedPos;
+    bar.innerHTML = `
+      <div class="action-card-info">
+        <div class="action-card-title">${m.name}（${m.pos === 'ATK' ? '攻撃表示' : '守備表示'}）</div>
+        <div class="action-card-desc">ATK ${m.curAtk} / DEF ${m.curDef} — ${m.desc}</div>
+      </div>
+      <button class="btn btn-blue" ${canSwitch ? '' : 'disabled'} onclick="togglePosition(${G.selectedFieldIdx})">🔄 ${m.pos === 'ATK' ? '守備表示へ' : '攻撃表示へ'}</button>
+      <button class="btn btn-dark" onclick="cancelSelection()">閉じる</button>
+    `;
+    return;
+  }
+
+  // Selected Attacker in BATTLE phase
+  if (G.phase === 'BATTLE' && G.attackerIdx !== null) {
+    const m = G.p.mon[G.attackerIdx];
+    if (!m) return;
+    const enemyHasMon = G.e.mon.some(Boolean);
+    bar.classList.add('open');
+    bar.innerHTML = `
+      <div class="action-card-info">
+        <div class="action-card-title">⚔️ ${m.name}（ATK ${m.curAtk}）で攻撃！</div>
+        <div class="action-card-desc">${enemyHasMon ? '赤く光っている相手モンスターをタップしよう！' : '相手の場が空だ！ダイレクトアタックを叩き込め！'}</div>
+      </div>
+      ${enemyHasMon ? '' : `<button class="btn btn-red" onclick="prepareAttack(${G.attackerIdx}, -1)">💥 ダイレクトアタック！</button>`}
+      <button class="btn btn-dark" onclick="cancelSelection()">キャンセル</button>
+    `;
+  }
+}
+
+/* =========================================================
+   8. PLAYER ACTIONS (MAIN PHASE)
+========================================================= */
+function cancelSelection() {
+  G.selectedHandIdx = null;
+  G.selectedFieldIdx = null;
+  G.tributePendingHandIdx = null;
+  G.attackerIdx = null;
+  renderDuel();
+}
+
+function onHandCardClick(idx) {
+  if (!G || G.busy || G.phase !== 'MAIN') return;
+  G.tributePendingHandIdx = null;
+  G.selectedFieldIdx = null;
+  G.selectedHandIdx = (G.selectedHandIdx === idx) ? null : idx;
+  renderDuel();
+}
+
+function onPlayerSlotClick(idx) {
+  if (!G || G.busy) return;
+  const m = G.p.mon[idx];
+
+  // Tribute execution
+  if (G.tributePendingHandIdx !== null && m) {
+    completeTributeSummon(idx);
+    return;
+  }
+
+  // Main phase inspect / switch position
+  if (G.phase === 'MAIN' && m) {
+    G.selectedHandIdx = null;
+    G.selectedFieldIdx = (G.selectedFieldIdx === idx) ? null : idx;
+    renderDuel();
+    return;
+  }
+
+  // Battle phase select attacker
+  if (G.phase === 'BATTLE' && m) {
+    if (m.pos !== 'ATK' || m.attacked) {
+      setLog('そのモンスターは現在攻撃できません');
+      return;
+    }
+    G.attackerIdx = (G.attackerIdx === idx) ? null : idx;
+    renderDuel();
+  }
+}
+
+function onPlayerTrapClick(idx) {
+  if (!G || G.busy) return;
+  const t = G.p.trap[idx];
+  if (t) setLog(`伏せ罠【${t.name}】：${t.desc}`);
+}
+
+function onEnemySlotClick(idx) {
+  if (!G || G.busy) return;
+  const m = G.e.mon[idx];
+  if (G.phase === 'BATTLE' && G.attackerIdx !== null && m) {
+    prepareAttack(G.attackerIdx, idx);
+    return;
+  }
+  if (m) setLog(`相手モンスター【${m.name}】ATK ${m.curAtk} / DEF ${m.curDef}`);
+}
+
+async function summonLow(pos) {
+  if (G.busy || G.p.normalSummoned) return;
+  const slotIdx = G.p.mon.indexOf(null);
+  if (slotIdx === -1) return;
+
+  G.busy = true;
+  try {
+    const c = G.p.hand.splice(G.selectedHandIdx, 1)[0];
+    c.pos = pos;
+    c.summonedTurn = G.turn;
+    G.p.mon[slotIdx] = c;
+    G.p.normalSummoned = true;
+    G.selectedHandIdx = null;
+    SFX.summon();
+    renderDuel();
+    document.getElementById(`p-mon-${slotIdx}`).firstElementChild?.classList.add('anim-summon');
+    setLog(`【${c.name}】を${pos === 'ATK' ? '攻撃' : '守備'}表示で召喚！`);
+    await triggerOnSummon('p', c);
+  } finally {
+    G.busy = false;
+    renderDuel();
+  }
+}
+
+function beginTributeSummon() {
+  G.tributePendingHandIdx = G.selectedHandIdx;
+  G.selectedHandIdx = null;
+  renderDuel();
+}
+
+async function completeTributeSummon(tributeSlotIdx) {
+  if (G.busy) return;
+  G.busy = true;
+  try {
+    const sac = G.p.mon[tributeSlotIdx];
+    const c = G.p.hand.splice(G.tributePendingHandIdx, 1)[0];
+    G.tributePendingHandIdx = null;
+
+    // Historical Inheritance Bonus!
+    const inherited = (c.year > sac.year) || (c.suit === sac.suit);
+    if (inherited) {
+      c.curAtk += 400;
+      c.boosted = true;
+    }
+    c.pos = 'ATK';
+    c.summonedTurn = G.turn;
+    G.p.mon[tributeSlotIdx] = c;
+    G.p.normalSummoned = true;
+
+    SFX.summon();
+    renderDuel();
+    document.getElementById(`p-mon-${tributeSlotIdx}`).firstElementChild?.classList.add('anim-summon');
+
+    if (inherited) {
+      SFX.boost();
+      await showCutin('時代継承ボーナス!!', `${sac.name} → ${c.name}（ATK +400）`, 950);
+      setLog(`リリース召喚成功！時代継承ボーナスで【${c.name}】のATKが ${c.curAtk} にアップ！`);
+    } else {
+      setLog(`【${sac.name}】をリリースし、上級エース【${c.name}】を召喚！`);
+    }
+    await triggerOnSummon('p', c);
+  } finally {
+    G.busy = false;
+    renderDuel();
+  }
+}
+
+async function triggerOnSummon(side, card) {
+  if (!card.onSummon || G.phase === 'OVER') return;
+  const opp = side === 'p' ? 'e' : 'p';
+  if (card.onSummon === 'draw_1') {
+    await sleep(250);
+    drawCard(side);
+    setLog(`召喚効果！【${card.name}】の力で1枚ドロー！`);
+  } else if (card.onSummon === 'heal_600') {
+    await changeLP(side, 600);
+  } else if (card.onSummon === 'heal_800') {
+    await changeLP(side, 800);
+  } else if (card.onSummon === 'enemy_debuff_300') {
+    G[opp].mon.forEach(m => { if (m) m.curAtk = Math.max(0, m.curAtk - 300); });
+    SFX.spell();
+    setLog(`【${card.name}】の効果！相手モンスター全員のATKが300ダウン！`);
+  }
+}
+
+function togglePosition(idx) {
+  const m = G.p.mon[idx];
+  if (!m || m.summonedTurn >= G.turn || m.changedPos) return;
+  m.pos = (m.pos === 'ATK') ? 'DEF' : 'ATK';
+  m.changedPos = true;
+  G.selectedFieldIdx = null;
+  SFX.draw();
+  setLog(`【${m.name}】を${m.pos === 'ATK' ? '攻撃' : '守備'}表示に変更！`);
+  renderDuel();
+}
+
+async function setPlayerTrap() {
+  const slot = G.p.trap.indexOf(null);
+  if (slot === -1 || G.selectedHandIdx === null) return;
+  const c = G.p.hand.splice(G.selectedHandIdx, 1)[0];
+  c.setTurn = G.turn;
+  G.p.trap[slot] = c;
+  G.selectedHandIdx = null;
+  SFX.draw();
+  setLog('リバースカードを1枚伏せた！');
+  renderDuel();
+}
+
+async function castPlayerSpell() {
+  if (G.busy || G.selectedHandIdx === null) return;
+  const c = G.p.hand[G.selectedHandIdx];
+  // Check target validity before consuming
+  if ((c.effect === 'destroy_enemy_mon' || c.effect === 'debuff_600') && !G.e.mon.some(Boolean)) {
+    setLog('相手の場にモンスターがいないため発動できません');
+    return;
+  }
+  if (c.effect === 'destroy_trap' && !G.e.trap.some(Boolean)) {
+    setLog('相手の伏せカードがないため発動できません');
+    return;
+  }
+  if (c.effect === 'destroy_mon_and_trap' && !G.e.mon.some(Boolean) && !G.e.trap.some(Boolean)) {
+    setLog('破壊できる相手カードがありません');
+    return;
+  }
+  if ((c.effect === 'buff_one_700' || c.effect === 'buff_all_300') && !G.p.mon.some(Boolean)) {
+    setLog('強化できる自分のモンスターがいません');
+    return;
+  }
+
+  G.busy = true;
+  try {
+    G.p.hand.splice(G.selectedHandIdx, 1);
+    G.selectedHandIdx = null;
+    SFX.spell();
+    renderDuel();
+    await showCutin(`魔法発動：${c.name}`, c.shortFx, 850);
+    await resolveSpellEffect('p', c);
+  } finally {
+    G.busy = false;
+    renderDuel();
+  }
+}
+
+async function resolveSpellEffect(side, c) {
+  const opp = side === 'p' ? 'e' : 'p';
+  const S = G[side], O = G[opp];
+
+  if (c.effect === 'draw_2') {
+    drawCard(side); await sleep(180); drawCard(side);
+  } else if (c.effect === 'heal_1000') {
+    await changeLP(side, 1000);
+  } else if (c.effect === 'draw1_buff200') {
+    drawCard(side);
+    S.mon.forEach(m => { if (m) m.curAtk += 200; });
+  } else if (c.effect === 'buff_all_300') {
+    S.mon.forEach(m => { if (m) m.curAtk += 300; });
+  } else if (c.effect === 'buff_one_700') {
+    const strongest = S.mon.filter(Boolean).sort((a, b) => b.curAtk - a.curAtk)[0];
+    if (strongest) { strongest.curAtk += 700; strongest.boosted = true; }
+  } else if (c.effect === 'debuff_600') {
+    const target = O.mon.filter(Boolean).sort((a, b) => b.curAtk - a.curAtk)[0];
+    if (target) target.curAtk = Math.max(0, target.curAtk - 600);
+  } else if (c.effect === 'destroy_trap') {
+    O.trap = [null, null];
+    SFX.hit();
+  } else if (c.effect === 'destroy_enemy_mon') {
+    const idx = findStrongestMonIdx(opp);
+    if (idx !== -1) await destroyMonster(opp, idx);
+  } else if (c.effect === 'destroy_mon_and_trap') {
+    const mIdx = findStrongestMonIdx(opp);
+    if (mIdx !== -1) await destroyMonster(opp, mIdx);
+    const tIdx = O.trap.findIndex(Boolean);
+    if (tIdx !== -1) O.trap[tIdx] = null;
+  }
+  setLog(`魔法【${c.name}】の効果が発動！（${c.shortFx}）`);
+}
+
+function findStrongestMonIdx(side) {
+  let best = -1, maxV = -1;
+  G[side].mon.forEach((m, i) => {
+    if (m && Math.max(m.curAtk, m.curDef) > maxV) {
+      maxV = Math.max(m.curAtk, m.curDef);
+      best = i;
+    }
+  });
+  return best;
+}
+
+/* =========================================================
+   9. BATTLE PHASE & CHRONO BOOST (4択 & 4桁テンキー両対応)
+========================================================= */
+function enterBattlePhase() {
+  if (!G || G.busy || G.phase !== 'MAIN' || G.turn <= 1) return;
+  G.phase = 'BATTLE';
+  G.selectedHandIdx = null;
+  G.selectedFieldIdx = null;
+  G.tributePendingHandIdx = null;
+  G.attackerIdx = null;
+  SFX.trap();
+  setLog('バトルフェイズ突入！光っている自分のモンスターをタップして攻撃しよう！');
+  renderDuel();
+}
+
+function prepareAttack(attackerIdx, targetIdx) {
+  G.pendingAttack = { attackerIdx, targetIdx };
+  const atkCard = G.p.mon[attackerIdx];
+  const defCard = targetIdx >= 0 ? G.e.mon[targetIdx] : null;
+
+  document.getElementById('atk-modal-title').textContent =
+    targetIdx === -1 ? `💥 ダイレクトアタック！` : `⚔️ ${atkCard.name} → ${defCard.name}`;
+  document.getElementById('atk-modal-desc').innerHTML =
+    targetIdx === -1
+      ? `<b>${atkCard.name}</b>（ATK ${atkCard.curAtk}）で相手LPへ直接攻撃！`
+      : `自分 ATK <b>${atkCard.curAtk}</b> vs 相手 ${defCard.pos === 'ATK' ? 'ATK' : 'DEF'} <b>${defCard.pos === 'ATK' ? defCard.curAtk : defCard.curDef}</b>`;
+
+  const boostBtn = document.getElementById('btn-do-boost');
+  boostBtn.disabled = G.p.boostUsed;
+  boostBtn.textContent = G.p.boostUsed
+    ? '⚡ 年号解放（このターン使用済み）'
+    : '⚡ 年号解放で攻撃（正解で ATK +1000！）';
+
+  document.getElementById('attack-modal').classList.add('open');
+}
+
+function closeAttackModal() {
+  document.getElementById('attack-modal').classList.remove('open');
+  G.pendingAttack = null;
+}
+
+function executeNormalAttack() {
+  const atk = G.pendingAttack;
+  document.getElementById('attack-modal').classList.remove('open');
+  G.pendingAttack = null;
+  if (atk) resolveBattle('p', atk.attackerIdx, atk.targetIdx, false);
+}
+
+// --- Chrono Boost Quiz ---
+let keypadValue = '';
+let currentBoostCard = null;
+let boostResolved = false;
+
+function openBoostQuiz() {
+  document.getElementById('attack-modal').classList.remove('open');
+  if (!G.pendingAttack) return;
+  currentBoostCard = G.p.mon[G.pendingAttack.attackerIdx];
+  boostResolved = false;
+  keypadValue = '';
+
+  document.getElementById('boost-question').innerHTML =
+    `<b>【${currentBoostCard.name}】</b>が起きた西暦年号は？<br><small style="color:#94a3b8;">（${currentBoostCard.desc}）</small>`;
+
+  // Generate 4 plausible distinct choices
+  const ans = currentBoostCard.year;
+  const set = new Set([ans]);
+  const offsets = [-30, -20, -15, -10, -8, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 8, 10, 15, 20, 30];
+  while (set.size < 4) {
+    const delta = offsets[Math.floor(Math.random() * offsets.length)];
+    const cand = ans + delta;
+    if (cand >= 1000 && cand <= 2000) set.add(cand);
+  }
+  const choices = shuffle([...set]);
+
+  const grid = document.getElementById('boost-choices');
+  grid.innerHTML = '';
+  choices.forEach(yr => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = yr + '年';
+    b.onclick = () => submitBoostAnswer(yr, b);
+    grid.appendChild(b);
+  });
+
+  // Build Keypad
+  const kp = document.getElementById('keypad-grid');
+  kp.innerHTML = '';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','決定'].forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'key-btn';
+    if (k === '決定') { b.style.background = '#d97706'; }
+    b.textContent = k;
+    b.onclick = () => onKeypadPress(k);
+    kp.appendChild(b);
+  });
+  updateKeypadDisplay();
+  switchBoostModalMode(settings.inputMode);
+
+  document.getElementById('boost-modal').classList.add('open');
+}
+
+function switchBoostModalMode(mode) {
+  settings.inputMode = mode;
+  document.getElementById('modal-tab-choice').classList.toggle('active', mode === 'choice');
+  document.getElementById('modal-tab-keypad').classList.toggle('active', mode === 'keypad');
+  document.getElementById('boost-choice-area').style.display = mode === 'choice' ? 'block' : 'none';
+  document.getElementById('boost-keypad-area').style.display = mode === 'keypad' ? 'block' : 'none';
+}
+
+function onKeypadPress(k) {
+  if (boostResolved) return;
+  if (k === '⌫') {
+    keypadValue = keypadValue.slice(0, -1);
+    updateKeypadDisplay();
+  } else if (k === '決定') {
+    if (keypadValue.length === 4) submitBoostAnswer(parseInt(keypadValue, 10), null);
+  } else if (keypadValue.length < 4) {
+    keypadValue += k;
+    updateKeypadDisplay();
+    if (keypadValue.length === 4) {
+      setTimeout(() => { if (!boostResolved && keypadValue.length === 4) submitBoostAnswer(parseInt(keypadValue, 10), null); }, 160);
+    }
+  }
+}
+
+function updateKeypadDisplay() {
+  document.getElementById('keypad-display').textContent = keypadValue.padEnd(4, '-');
+}
+
+async function submitBoostAnswer(yr, btnEl) {
+  if (boostResolved) return;
+  boostResolved = true;
+  G.p.boostUsed = true;
+  const ok = (yr === currentBoostCard.year);
+  G.quizHistory.push({ name: currentBoostCard.name, year: currentBoostCard.year, ok });
+
+  if (btnEl) btnEl.classList.add(ok ? 'correct' : 'wrong');
+  else document.getElementById('keypad-display').style.borderColor = ok ? '#22c55e' : '#ef4444';
+
+  if (ok) {
+    SFX.boost();
+    currentBoostCard.boosted = true;
+  } else {
+    SFX.fail();
+    setLog(`惜しい！【${currentBoostCard.name}】は ${currentBoostCard.year}年！（通常攻撃で続行）`);
+  }
+
+  await sleep(550);
+  document.getElementById('keypad-display').style.borderColor = 'var(--cyan)';
+  document.getElementById('boost-modal').classList.remove('open');
+
+  const atk = G.pendingAttack;
+  G.pendingAttack = null;
+  if (atk) resolveBattle('p', atk.attackerIdx, atk.targetIdx, ok);
+}
+
+function cancelBoostAndNormalAttack() {
+  document.getElementById('boost-modal').classList.remove('open');
+  const atk = G.pendingAttack;
+  G.pendingAttack = null;
+  if (atk) resolveBattle('p', atk.attackerIdx, atk.targetIdx, false);
+}
+
+/* =========================================================
+   10. BATTLE RESOLUTION + LUNGING ANIMATION + TRAP TRIGGER
+========================================================= */
+async function animateLunge(attackerEl, targetEl) {
+  if (!attackerEl || !targetEl) return;
+  const aR = attackerEl.getBoundingClientRect();
+  const tR = targetEl.getBoundingClientRect();
+  const dx = (tR.left + tR.width / 2) - (aR.left + aR.width / 2);
+  const dy = (tR.top + tR.height / 2) - (aR.top + aR.height / 2);
+
+  attackerEl.style.transition = 'transform 0.16s cubic-bezier(.4,0,.2,1)';
+  attackerEl.style.zIndex = '90';
+  attackerEl.style.transform = `translate(${dx * 0.72}px, ${dy * 0.72}px) scale(1.12)`;
+  await sleep(170);
+  SFX.hit();
+  triggerShake();
+  await sleep(90);
+  attackerEl.style.transition = 'transform 0.2s ease-out';
+  attackerEl.style.transform = '';
+  await sleep(200);
+  attackerEl.style.zIndex = '';
+}
+
+async function destroyMonster(side, idx) {
+  const slot = document.getElementById(`${side}-mon-${idx}`);
+  const cardEl = slot ? slot.firstElementChild : null;
+  if (cardEl) {
+    cardEl.classList.add('anim-destroy');
+    await sleep(340);
+  }
+  G[side].mon[idx] = null;
+  renderDuel();
+}
+
+function askPlayerTrap(trapCard, attackerName) {
+  return new Promise(resolve => {
+    document.getElementById('trap-modal-desc').innerHTML =
+      `相手の<b>【${attackerName}】</b>が攻撃してきた！<br>伏せ罠<b>【${trapCard.name}（${trapCard.year}年）】</b>を発動しますか？<br><small style="color:#f5d0fe;">${trapCard.desc}</small>`;
+    const modal = document.getElementById('trap-modal');
+    const yesBtn = document.getElementById('btn-trap-yes');
+    const noBtn = document.getElementById('btn-trap-no');
+    const cleanup = (ans) => {
+      modal.classList.remove('open');
+      yesBtn.onclick = null;
+      noBtn.onclick = null;
+      resolve(ans);
+    };
+    yesBtn.onclick = () => cleanup(true);
+    noBtn.onclick = () => cleanup(false);
+    modal.classList.add('open');
+  });
+}
+
+async function resolveBattle(atkSide, attackerIdx, targetIdx, boostSuccess) {
+  if (!G || G.phase === 'OVER') return;
+  const defSide = atkSide === 'p' ? 'e' : 'p';
+  const attacker = G[atkSide].mon[attackerIdx];
+  if (!attacker) return;
+
+  G.busy = true;
+  G.attackerIdx = null;
+  try {
+    if (boostSuccess) {
+      attacker.tempBoost = 1000;
+      renderDuel();
+      await showCutin('CHRONO BOOST!!', `${attacker.name}（${attacker.year}年） ATK +1000!!`, 950);
+    }
+
+    attacker.attacked = true;
+
+    // Check Defender's Traps!
+    const trapIdx = G[defSide].trap.findIndex(Boolean);
+    if (trapIdx !== -1) {
+      const trap = G[defSide].trap[trapIdx];
+      let activate = false;
+      if (defSide === 'p') {
+        activate = await askPlayerTrap(trap, attacker.name);
+      } else {
+        // CPU smartly activates trap when threatened
+        const target = targetIdx >= 0 ? G.e.mon[targetIdx] : null;
+        if (!target || (attacker.curAtk + attacker.tempBoost) >= (target.pos === 'ATK' ? target.curAtk : target.curDef)) {
+          activate = true;
+        }
+      }
+
+      if (activate) {
+        G[defSide].trap[trapIdx] = null;
+        SFX.trap();
+        renderDuel();
+        await showCutin(`リバースカードオープン！`, `${trap.name}（${trap.year}年） — ${trap.shortFx}`, 1050);
+
+        if (trap.effect === 'negate_heal') {
+          await changeLP(defSide, 500);
+          attacker.tempBoost = 0;
+          setLog(`【${trap.name}】で攻撃を無効化し、LP+500！`);
+          return;
+        }
+        if (trap.effect === 'negate_only') {
+          drawCard(defSide);
+          attacker.tempBoost = 0;
+          setLog(`【${trap.name}】で攻撃を無効化し、1枚ドロー！`);
+          return;
+        }
+        if (trap.effect === 'destroy_attacker') {
+          SFX.hit();
+          await destroyMonster(atkSide, attackerIdx);
+          setLog(`【${trap.name}】発動！攻撃してきた【${attacker.name}】を粉砕！`);
+          return;
+        }
+        if (trap.effect === 'crash_all') {
+          G[atkSide].mon.forEach(m => { if (m) m.curAtk = Math.max(0, m.curAtk - 400); });
+          attacker.tempBoost = 0;
+          setLog(`【${trap.name}】発動！攻撃無効＆相手全体のATK-400！`);
+          return;
+        }
+        if (trap.effect === 'weaken_800') {
+          attacker.curAtk = Math.max(0, attacker.curAtk - 800);
+          renderDuel();
+          setLog(`【${trap.name}】で【${attacker.name}】のATKが800ダウン！バトル続行！`);
+        }
+      }
+    }
+
+    if (G.phase === 'OVER') return;
+
+    // Lunge Animation
+    const atkEl = document.getElementById(`${atkSide}-mon-${attackerIdx}`).firstElementChild;
+    const tgtEl = targetIdx >= 0
+      ? document.getElementById(`${defSide}-mon-${targetIdx}`)
+      : document.getElementById(defSide === 'p' ? 'p-lp' : 'e-lp');
+    await animateLunge(atkEl, tgtEl);
+
+    const atkPower = attacker.curAtk + (attacker.tempBoost || 0);
+
+    // Direct Attack
+    if (targetIdx === -1) {
+      setLog(`ダイレクトアタック！【${attacker.name}】が ${atkPower} の直接ダメージ！`);
+      await changeLP(defSide, -atkPower);
+    } else {
+      const defender = G[defSide].mon[targetIdx];
+      if (defender.pos === 'ATK') {
+        const diff = atkPower - defender.curAtk;
+        if (diff > 0) {
+          setLog(`【${attacker.name}】が【${defender.name}】を撃破！${diff}ダメージ！`);
+          await destroyMonster(defSide, targetIdx);
+          await changeLP(defSide, -diff);
+        } else if (diff === 0) {
+          setLog(`相打ち！【${attacker.name}】と【${defender.name}】が両方破壊！`);
+          await Promise.all([destroyMonster(atkSide, attackerIdx), destroyMonster(defSide, targetIdx)]);
+        } else {
+          setLog(`返り討ち！【${attacker.name}】が破壊され ${-diff} ダメージ！`);
+          await destroyMonster(atkSide, attackerIdx);
+          await changeLP(atkSide, diff);
+        }
+      } else {
+        // VS Defense Position
+        const diff = atkPower - defender.curDef;
+        if (diff > 0) {
+          setLog(`守備突破！【${defender.name}】を破壊！`);
+          await destroyMonster(defSide, targetIdx);
+        } else if (diff < 0) {
+          setLog(`鉄壁の防御！反射ダメージ ${-diff}！`);
+          await changeLP(atkSide, diff);
+        } else {
+          setLog(`攻撃は防がれた！`);
+        }
+      }
+    }
+  } finally {
+    if (attacker) attacker.tempBoost = 0;
+    G.busy = false;
+    renderDuel();
+  }
+}
+
+/* =========================================================
+   11. TURN TRANSITION & CPU AI
+========================================================= */
+async function endPlayerTurn() {
+  if (!G || G.busy || (G.phase !== 'MAIN' && G.phase !== 'BATTLE')) return;
+  cancelSelection();
+  G.phase = 'ENEMY';
+  G.turn++;
+  G.e.normalSummoned = false;
+  G.e.mon.forEach(m => { if (m) { m.attacked = false; m.changedPos = false; } });
+  renderDuel();
+
+  await runCpuTurn();
+}
+
+async function runCpuTurn() {
+  if (!G || G.phase === 'OVER') return;
+  G.busy = true;
+  try {
+    await showCutin('ENEMY TURN', `TURN ${G.turn}`, 700);
+    drawCard('e');
+    renderDuel();
+    if (G.phase === 'OVER') return;
+    await sleep(450);
+
+    // 1. CPU Casts Spells
+    for (let safety = 0; safety < 3; safety++) {
+      if (G.phase === 'OVER') return;
+      const spIdx = G.e.hand.findIndex(c => {
+        if (c.type !== 'spell') return false;
+        if ((c.effect === 'destroy_enemy_mon' || c.effect === 'debuff_600') && !G.p.mon.some(Boolean)) return false;
+        if (c.effect === 'destroy_trap' && !G.p.trap.some(Boolean)) return false;
+        if (c.effect === 'destroy_mon_and_trap' && !G.p.mon.some(Boolean) && !G.p.trap.some(Boolean)) return false;
+        if ((c.effect === 'buff_one_700' || c.effect === 'buff_all_300') && !G.e.mon.some(Boolean)) return false;
+        return true;
+      });
+      if (spIdx === -1) break;
+      const sp = G.e.hand.splice(spIdx, 1)[0];
+      SFX.spell();
+      renderDuel();
+      await showCutin(`敵の魔法：${sp.name}`, sp.shortFx, 820);
+      await resolveSpellEffect('e', sp);
+      renderDuel();
+      await sleep(350);
+    }
+
+    // 2. CPU Summons (Prefer Tribute if holding level >=5 and has a weaker monster)
+    const highIdx = G.e.hand.findIndex(c => c.type === 'monster' && c.level >= 5);
+    const lowSlot = G.e.mon.findIndex(m => m && m.level <= 4);
+    if (highIdx !== -1 && lowSlot !== -1) {
+      const sac = G.e.mon[lowSlot];
+      const ace = G.e.hand.splice(highIdx, 1)[0];
+      const inherited = (ace.year > sac.year) || (ace.suit === sac.suit);
+      if (inherited) { ace.curAtk += 400; ace.boosted = true; }
+      ace.pos = 'ATK';
+      ace.summonedTurn = G.turn;
+      G.e.mon[lowSlot] = ace;
+      SFX.summon();
+      renderDuel();
+      setLog(`相手は【${sac.name}】をリリースし【${ace.name}】を召喚！${inherited ? '（時代継承ATK+400）' : ''}`);
+      await triggerOnSummon('e', ace);
+      await sleep(600);
+    } else {
+      // Summon strongest low-level monster
+      const empty = G.e.mon.indexOf(null);
+      if (empty !== -1) {
+        let bestIdx = -1, bestScore = -1;
+        G.e.hand.forEach((c, i) => {
+          if (c.type === 'monster' && c.level <= 4) {
+            const sc = Math.max(c.atk, c.def);
+            if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+          }
+        });
+        if (bestIdx !== -1) {
+          const m = G.e.hand.splice(bestIdx, 1)[0];
+          m.pos = m.def > m.atk + 250 ? 'DEF' : 'ATK';
+          m.summonedTurn = G.turn;
+          G.e.mon[empty] = m;
+          SFX.summon();
+          renderDuel();
+          setLog(`相手は【${m.name}】を${m.pos === 'ATK' ? '攻撃' : '守備'}表示で召喚！`);
+          await triggerOnSummon('e', m);
+          await sleep(550);
+        }
+      }
+    }
+
+    // 3. CPU Sets Traps
+    const trapSlot = G.e.trap.indexOf(null);
+    const trapHandIdx = G.e.hand.findIndex(c => c.type === 'trap');
+    if (trapSlot !== -1 && trapHandIdx !== -1) {
+      G.e.trap[trapSlot] = G.e.hand.splice(trapHandIdx, 1)[0];
+      SFX.draw();
+      renderDuel();
+      setLog('相手はリバースカードを1枚伏せた！');
+      await sleep(450);
+    }
+
+    // 4. CPU Battle Phase
+    G.busy = false; // Allow resolveBattle to manage busy cleanly
+    for (let i = 0; i < 3; i++) {
+      if (!G || G.phase === 'OVER') return;
+      const attacker = G.e.mon[i];
+      if (!attacker || attacker.pos !== 'ATK' || attacker.attacked) continue;
+
+      const pMonIndices = G.p.mon.map((m, idx) => m ? idx : -1).filter(idx => idx !== -1);
+      if (pMonIndices.length === 0) {
+        await resolveBattle('e', i, -1, false);
+        await sleep(400);
+      } else {
+        // Find a beatable target
+        let chosen = -1;
+        let bestVal = -1;
+        for (const pi of pMonIndices) {
+          const pm = G.p.mon[pi];
+          const stat = pm.pos === 'ATK' ? pm.curAtk : pm.curDef;
+          if (attacker.curAtk > stat && stat > bestVal) {
+            bestVal = stat;
+            chosen = pi;
+          }
+        }
+        if (chosen !== -1) {
+          await resolveBattle('e', i, chosen, false);
+          await sleep(450);
+        }
+      }
+    }
+
+    if (!G || G.phase === 'OVER') return;
+
+    // Start Player Turn
+    G.busy = true;
+    G.turn++;
+    G.phase = 'MAIN';
+    G.p.normalSummoned = false;
+    G.p.boostUsed = false;
+    G.p.mon.forEach(m => { if (m) { m.attacked = false; m.changedPos = false; } });
+    await showCutin('YOUR TURN', `TURN ${G.turn} — DRAW!`, 750);
+    drawCard('p');
+    setLog('あなたのターン！カードを出して攻め込もう！');
+  } finally {
+    if (G) {
+      G.busy = false;
+      renderDuel();
+    }
+  }
+}
+
+function endDuel(winnerSide, reason) {
+  if (!G || G.phase === 'OVER') return;
+  G.phase = 'OVER';
+  G.busy = false;
+  const win = winnerSide === 'p';
+  if (win) SFX.win(); else SFX.fail();
+
+  document.getElementById('result-title').textContent = win ? '🏆 VICTORY!!' : '💀 DEFEAT...';
+  document.getElementById('result-title').style.color = win ? '#fde047' : '#f87171';
+  document.getElementById('result-desc').textContent = `${reason}（${G.turn}ターン決着）`;
+
+  const rev = document.getElementById('result-review');
+  if (G.quizHistory.length === 0) {
+    rev.innerHTML = '<b>⚡ 年号解放の振り返り：</b><br>今回は年号解放を使用しませんでした。次は「⚡ 年号解放（ATK+1000）」で格上エースを撃破してみよう！';
+  } else {
+    rev.innerHTML = '<b>⚡ 今回挑戦した年号：</b><br>' + G.quizHistory.map(q =>
+      `${q.ok ? '✅' : '❌'} <b>${q.year}年</b>：${q.name}`
+    ).join('<br>');
+  }
+  renderDuel();
+  setTimeout(() => document.getElementById('result-modal').classList.add('open'), 450);
+}
+
+/* =========================================================
+   12. DECK BUILDER (20枚構築・最大同名3枚・自動セーブ)
+========================================================= */
+let builderFilterSuit = 'all';
+let builderFilterType = 'all';
+
+function openBuilder() {
+  showScreen('builder-screen');
+  renderBuilderFilters();
+  renderBuilder();
+}
+
+function closeBuilder() {
+  if (playerDeckIds.length !== 20) {
+    if (!confirm(`現在 ${playerDeckIds.length}枚です（デュエルには20枚必要です）。そのままタイトルへ戻りますか？`)) return;
+  } else {
+    saveDeck();
+  }
+  showScreen('title-screen');
+}
+
+function applyPreset(key) {
+  playerDeckIds = [...PRESETS[key].ids];
+  activePresetName = PRESETS[key].name;
+  saveDeck();
+  SFX.draw();
+  renderBuilder();
+}
+
+function clearDeck() {
+  playerDeckIds = [];
+  activePresetName = 'カスタムデッキ';
+  renderBuilder();
+}
+
+function addCardToDeck(id) {
+  if (playerDeckIds.length >= 20) return;
+  const cnt = playerDeckIds.filter(x => x === id).length;
+  if (cnt >= 3) return;
+  playerDeckIds.push(id);
+  activePresetName = 'カスタムデッキ';
+  SFX.draw();
+  saveDeck();
+  renderBuilder();
+}
+
+function removeCardFromDeck(id) {
+  const idx = playerDeckIds.indexOf(id);
+  if (idx === -1) return;
+  playerDeckIds.splice(idx, 1);
+  activePresetName = 'カスタムデッキ';
+  SFX.draw();
+  saveDeck();
+  renderBuilder();
+}
+
+function renderBuilderFilters() {
+  const el = document.getElementById('pool-filters');
+  const suitBtns = [
+    ['all', 'すべて'],
+    ['sword', suitSVG('sword') + '剣'],
+    ['cross', suitSVG('cross') + '十字架'],
+    ['bulb', suitSVG('bulb') + '電球'],
+    ['skull', suitSVG('skull') + 'ドクロ']
+  ].map(([k, label]) =>
+    `<button class="filter-btn ${builderFilterSuit === k ? 'active' : ''}" onclick="setBuilderSuit('${k}')">${label}</button>`
+  ).join('');
+
+  const typeBtns = [
+    ['all', '全種'],
+    ['low', '下級(★1-4)'],
+    ['high', '上級(★5-8)'],
+    ['spell', '魔法'],
+    ['trap', '罠']
+  ].map(([k, label]) =>
+    `<button class="filter-btn ${builderFilterType === k ? 'active' : ''}" onclick="setBuilderType('${k}')">${label}</button>`
+  ).join('');
+
+  el.innerHTML = suitBtns + `<span style="width:1px;height:20px;background:rgba(255,255,255,0.18);margin:0 4px;"></span>` + typeBtns;
+}
+
+function setBuilderSuit(s) { builderFilterSuit = s; renderBuilderFilters(); renderBuilder(); }
+function setBuilderType(t) { builderFilterType = t; renderBuilderFilters(); renderBuilder(); }
+
+function renderBuilder() {
+  const cntEl = document.getElementById('builder-count');
+  cntEl.textContent = `${playerDeckIds.length} / 20枚`;
+  cntEl.classList.toggle('invalid', playerDeckIds.length !== 20);
+
+  // Deck composition stats
+  let low = 0, high = 0, sp = 0, tr = 0;
+  playerDeckIds.forEach(id => {
+    const c = CARD_MAP[id];
+    if (c.type === 'monster') { if (c.level <= 4) low++; else high++; }
+    else if (c.type === 'spell') sp++;
+    else tr++;
+  });
+  document.getElementById('deck-stats-bar').innerHTML = `
+    <div class="deck-stat-chip">下級<br><span style="color:#fde047;font-size:14px;">${low}</span></div>
+    <div class="deck-stat-chip">上級<br><span style="color:#fb923c;font-size:14px;">${high}</span></div>
+    <div class="deck-stat-chip">魔法<br><span style="color:#34d399;font-size:14px;">${sp}</span></div>
+    <div class="deck-stat-chip">罠<br><span style="color:#e879f9;font-size:14px;">${tr}</span></div>
+  `;
+
+  // Grouped Deck List
+  const counts = {};
+  playerDeckIds.forEach(id => counts[id] = (counts[id] || 0) + 1);
+  const uniqueIds = Object.keys(counts).sort((a, b) => CARD_MAP[a].year - CARD_MAP[b].year);
+  const listEl = document.getElementById('deck-list');
+  listEl.innerHTML = uniqueIds.length === 0
+    ? `<div style="color:#64748b;font-size:12px;text-align:center;margin-top:24px;">右のカード一覧をタップして<br>20枚のデッキを組もう！</div>`
+    : uniqueIds.map(id => {
+        const c = CARD_MAP[id];
+        return `<div class="deck-item" onclick="removeCardFromDeck('${id}')" title="タップで1枚外す">
+          <div class="deck-item-left">
+            ${suitSVG(c.suit)}
+            <span style="color:#94a3b8;font-size:11px;">${c.year}</span>
+            <span class="deck-item-name">${c.name}</span>
+          </div>
+          <span class="deck-item-qty">×${counts[id]}</span>
+        </div>`;
+      }).join('');
+
+  // Filtered Card Pool
+  const pool = CARDS.filter(c => {
+    if (builderFilterSuit !== 'all' && c.suit !== builderFilterSuit) return false;
+    if (builderFilterType === 'low' && !(c.type === 'monster' && c.level <= 4)) return false;
+    if (builderFilterType === 'high' && !(c.type === 'monster' && c.level >= 5)) return false;
+    if (builderFilterType === 'spell' && c.type !== 'spell') return false;
+    if (builderFilterType === 'trap' && c.type !== 'trap') return false;
+    return true;
+  });
+
+  const poolEl = document.getElementById('pool-grid');
+  poolEl.innerHTML = pool.map(c => {
+    const qty = counts[c.id] || 0;
+    const dummy = { ...c, curAtk: c.atk || 0, curDef: c.def || 0, tempBoost: 0 };
+    return `<div class="pool-card-cell" onclick="addCardToDeck('${c.id}')">
+      ${qty > 0 ? `<div class="pool-qty-badge">${qty} / 3</div>` : ''}
+      ${cardHTML(dummy, { forceYear: true })}
+    </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   13. INIT
+========================================================= */
+document.getElementById('leg-sword').insertAdjacentHTML('afterbegin', suitSVG('sword'));
+document.getElementById('leg-cross').insertAdjacentHTML('afterbegin', suitSVG('cross'));
+document.getElementById('leg-bulb').insertAdjacentHTML('afterbegin', suitSVG('bulb'));
+document.getElementById('leg-skull').insertAdjacentHTML('afterbegin', suitSVG('skull'));
+loadSavedDeck();
+</script>
+</body>
+</html>
